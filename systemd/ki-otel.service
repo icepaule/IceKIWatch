@@ -1,0 +1,14 @@
+[Unit]
+Description=KI-Agent-Telemetrie (OTLP 127.0.0.1:4318)
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/ki-monitor/otel_rx.py
+DynamicUser=yes
+Restart=always
+RestartSec=3
+LogsDirectory=ki-otel
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

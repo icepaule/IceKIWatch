@@ -1,0 +1,19 @@
+[Unit]
+Description=LLM Logging Proxy (vor Ollama)
+After=network-online.target ollama.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/llm-proxy/proxy.py
+Environment=PROXY_PORT=11436
+Environment=STATS_PORT=9102
+Environment=UPSTREAM_PORT=11434
+DynamicUser=yes
+LogsDirectory=llm-proxy
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

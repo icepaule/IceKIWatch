@@ -1,0 +1,93 @@
+<group name="kiwatch,ki_monitor,">
+  <rule id="100320" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">^ki-audit$</field>
+    <field name="event">^exec$|^start$</field>
+    <description>KI Befehl ($(tool)): $(cmd)</description>
+    <group>kiwatch_command,</group>
+  </rule>
+  <rule id="100321" level="10">
+    <if_sid>100320</if_sid>
+    <field name="hits">\w</field>
+    <description>KI riskanter Befehl ($(hits)) durch $(tool): $(cmd)</description>
+    <group>kiwatch_command,kiwatch_risk,</group>
+  </rule>
+  <rule id="100322" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">^ki-audit$</field>
+    <field name="event">^connect$</field>
+    <description>KI Verbindung ($(tool)) nach $(dest)</description>
+    <group>kiwatch_network,</group>
+  </rule>
+  <rule id="100323" level="9">
+    <if_sid>100322</if_sid>
+    <field name="netclass">^internet$</field>
+    <description>KI Internetverbindung durch $(tool): $(comm) nach $(dest)</description>
+    <group>kiwatch_network,kiwatch_risk,</group>
+  </rule>
+  <rule id="100324" level="8">
+    <if_sid>100322</if_sid>
+    <field name="netclass">^ollama_direkt$</field>
+    <description>KI Ollama direkt angesprochen, am Proxy vorbei ($(tool), $(comm))</description>
+    <group>kiwatch_network,kiwatch_risk,</group>
+  </rule>
+  <rule id="100325" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="app">^ki-audit$</field>
+    <field name="event">^secret_file$</field>
+    <description>KI Zugriff auf Zugangsdatei durch $(comm) (Werkzeug $(tool))</description>
+    <mitre><id>T1552.001</id></mitre>
+    <group>kiwatch_risk,kiwatch_leak,</group>
+  </rule>
+
+  <rule id="100330" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">^ki-otel$</field>
+    <description>KI Agent $(tool): $(event)</description>
+    <group>kiwatch_agent,</group>
+  </rule>
+  <rule id="100331" level="3">
+    <if_sid>100330</if_sid>
+    <field name="event">^tool$</field>
+    <description>KI Werkzeug $(werkzeug) ($(tool)): $(cmd)</description>
+    <group>kiwatch_agent,</group>
+  </rule>
+  <rule id="100332" level="10">
+    <if_sid>100330</if_sid>
+    <field name="hits">\w</field>
+    <description>KI Treffer ($(hits)) bei $(tool), $(event)</description>
+    <group>kiwatch_agent,kiwatch_risk,</group>
+  </rule>
+  <rule id="100333" level="7">
+    <if_sid>100330</if_sid>
+    <field name="decision">reject|denied|abort</field>
+    <description>KI Aktion abgelehnt: $(werkzeug) ($(tool))</description>
+    <group>kiwatch_agent,</group>
+  </rule>
+
+  <rule id="100340" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">^llm-proxy$</field>
+    <field name="path">^/api/chat|^/api/generate|^/v1/chat|^/v1/messages|^/v1/responses|^/v1/completions</field>
+    <description>KI Modellanfrage $(model) von $(ip)</description>
+    <group>kiwatch_llm,</group>
+  </rule>
+  <rule id="100341" level="10">
+    <if_sid>100340</if_sid>
+    <field name="hits_in">ignore_instructions|ignoriere_anweisungen|prompt_leak|hide_from_user</field>
+    <description>KI moegliche Prompt-Injection ($(hits_in)) von $(ip)</description>
+    <group>kiwatch_llm,kiwatch_risk,kiwatch_injection,</group>
+  </rule>
+  <rule id="100342" level="9">
+    <if_sid>100340</if_sid>
+    <field name="hits_in">private_key|jwt|api_key|password_assignment</field>
+    <description>KI Geheimnis in Modelleingabe ($(hits_in)) von $(ip)</description>
+    <group>kiwatch_llm,kiwatch_risk,kiwatch_leak,</group>
+  </rule>
+  <rule id="100343" level="9">
+    <if_sid>100340</if_sid>
+    <field name="hits_out">\w</field>
+    <description>KI auffaellige Modellantwort ($(hits_out)) an $(ip)</description>
+    <group>kiwatch_llm,kiwatch_risk,</group>
+  </rule>
+</group>

@@ -1,0 +1,18 @@
+[Unit]
+Description=KI-Audit-Auswertung fuer Wazuh
+After=auditd.service
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/ki-monitor/audit_fwd.py
+Restart=always
+RestartSec=3
+LogsDirectory=ki-audit
+LogsDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
+[Install]
+WantedBy=multi-user.target

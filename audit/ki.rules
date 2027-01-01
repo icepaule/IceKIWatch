@@ -1,0 +1,5 @@
+# auid=1000 an den Benutzer anpassen, unter dem die KI-Werkzeuge laufen
+-a always,exit -F arch=b64 -S execve -F auid=1000 -k ki_exec
+-a always,exit -F arch=b64 -S connect -F auid=1000 -F a2=16 -k ki_conn
+-a always,exit -F arch=b64 -S connect -F auid=1000 -F a2=28 -k ki_conn
+-a always,exit -F arch=b64 -F path=/etc/ai-tools/credentials.json -F perm=rwa -F auid!=4294967295 -k ki_secret
