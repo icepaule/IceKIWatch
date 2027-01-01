@@ -20,6 +20,53 @@ flowchart LR
 | `ki-monitor/otel_rx.py` | nimmt Telemetrie von Claude Code und Codex an |
 | `ki-monitor/kimon_detect.py` | Muster für Geheimnisse, Injection und riskante Befehle |
 
+## Einblicke
+
+### Was erkannt wird
+![Was erkannt wird](docs/img/erkennung.png)
+
+Echte Ausgabe von `kimon_detect.py` mit Beispieleingaben.
+
+### Aktivität in Wazuh
+![Aktivität in Wazuh](docs/img/ki02-aktivitaet.png)
+
+Dashboard aus meinem Betrieb, IP-Adressen unkenntlich. Das Dashboard selbst ist nicht Teil des Repos, die Regeln dafür schon.
+
+## Datenfluss
+
+```mermaid
+flowchart TB
+  AG[KI-Agenten]
+  subgraph Rechner mit dem Modell
+    PX[llm-proxy :11436]
+    OL[Ollama :11434]
+    OT[otel_rx :4318]
+    AUD[auditd] -->|audit.log| AF[audit_fwd]
+    DET{{kimon_detect}}
+    L1[/requests-DATUM.jsonl<br/>nur Metadaten/]
+    L2[/ki-otel/events.jsonl/]
+    L3[/ki-audit/events.jsonl<br/>Befehle geschwärzt/]
+  end
+  W[Wazuh-Agent und -Manager]
+  HA[Monitoring]
+  AG -->|Prompt| PX -->|unverändert| OL
+  OL -->|Antwort| PX --> AG
+  AG -->|"OTLP: Eingaben, Werkzeuge"| OT
+  AG -.->|"Prozesse, Verbindungen"| AUD
+  PX --- DET
+  OT --- DET
+  AF --- DET
+  PX --> L1
+  OT --> L2
+  AF --> L3
+  L1 --> W
+  L2 --> W
+  L3 --> W
+  PX -->|"/stats, /metrics"| HA
+```
+
+Prompts und Antworten werden geprüft, aber nicht gespeichert. Befehlszeilen werden vor dem Schreiben geschwärzt.
+
 ## Einrichtung
 - Code nach `/opt/ki-monitor` bzw. `/opt/llm-proxy`, Units aus `systemd/` (der Proxy braucht `kimon_detect.py` im `PYTHONPATH`)
 - `audit/ki.rules` nach `/etc/audit/rules.d/`, Benutzer-ID anpassen
